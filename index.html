@@ -200,9 +200,12 @@ function updateClock() {
         });
 }
 
-updateClock();
-
-setInterval(updateClock, 1000);
+document.getElementById("digital").textContent =
+    now.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    };
 
 </script>
 
