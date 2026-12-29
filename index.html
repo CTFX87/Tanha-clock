@@ -1,56 +1,196 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SGB Clock</title>
+<title>Tanha-clock</title>
+
 <style>
-  :root { color-scheme: dark; --bg:#191919; --blue:#4169e1; --white:#e8e8e8; --muted:#9a9a9a; }
-  * { box-sizing:border-box; }
-  html,body { margin:0; width:100%; height:100%; background:var(--bg); overflow:hidden; }
-  body { display:flex; align-items:center; justify-content:center; font-family:Inter,Segoe UI,Arial,sans-serif; }
-  .wrap { width:100%; height:100%; min-height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; background:#191919; }
-  .dial { width:min( min(42vw, 220px), 34vh ); aspect-ratio:1; border:1px solid #303030; border-radius:50%; position:relative; }
-  .tick { position:absolute; width:2px; height:3px; border-radius:2px; background:#777; left:50%; top:8px; transform-origin:50% calc((min(42vw, 220px) * .5) - 8px); }
-  .tick.major { width:4px; height:4px; background:#bdbdbd; }
-  .hand { position:absolute; left:50%; bottom:50%; transform-origin:50% 100%; border-radius:4px; }
-  .hour { width:2px; height:27%; background:#e6e6e6; }
-  .minute { width:1.5px; height:39%; background:#e6e6e6; }
-  .second { width:1px; height:43%; background:var(--blue); }
-  .hub { position:absolute; width:6px; height:6px; border-radius:50%; background:var(--blue); left:50%; top:50%; transform:translate(-50%,-50%); }
-  .date { color:#a5a5a5; font-size:15px; letter-spacing:.1px; }
-  @media (max-width:500px) { .dial { width:180px; } .tick { transform-origin:50% 82px; } }
+:root {
+  --bg: #191919;
+  --blue: #4169E1;
+  --white: #E8E8E8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+.wrap {
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--bg);
+}
+
+.dial {
+  width: min(220px, 34vh);
+  min-width: 180px;
+  aspect-ratio: 1;
+  border: 1px solid #303030;
+  border-radius: 50%;
+  position: relative;
+}
+
+.tick {
+  position: absolute;
+  width: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background: #777777;
+  left: 50%;
+  top: 8px;
+}
+
+.tick.major {
+  width: 5px;
+  height: 5px;
+  background: var(--blue);
+  border-radius: 50%;
+}
+
+.hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: 50% 100%;
+  border-radius: 5px;
+}
+
+.hour {
+  width: 3px;
+  height: 27%;
+  background: var(--white);
+}
+
+.minute {
+  width: 2px;
+  height: 39%;
+  background: var(--white);
+}
+
+.second {
+  width: 1.5px;
+  height: 43%;
+  background: var(--blue);
+}
+
+.hub {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.date {
+  color: #A5A5A5;
+  font-size: 15px;
+  letter-spacing: 0.1px;
+}
 </style>
 </head>
+
 <body>
+
 <div class="wrap">
-  <div class="dial" id="dial" aria-label="Analog clock">
+
+  <div class="dial" id="dial">
+
     <div class="hand hour" id="hour"></div>
     <div class="hand minute" id="minute"></div>
     <div class="hand second" id="second"></div>
+
     <div class="hub"></div>
+
   </div>
+
   <div class="date" id="date"></div>
+
 </div>
+
 <script>
-const dial=document.getElementById('dial');
-for(let i=0;i<60;i++){
-  const t=document.createElement('i');
-  t.className='tick'+(i%15===0?' major':'');
-  t.style.transform=`translateX(-50%) rotate(${i*6}deg)`;
-  const radius=dial.clientWidth/2-8;
-  t.style.transformOrigin=`50% ${radius}px`;
-  dial.appendChild(t);
+const dial = document.getElementById('dial');
+
+for (let i = 0; i < 60; i++) {
+
+  const tick = document.createElement('i');
+
+  tick.className = 'tick';
+
+  // Blue markers: 12, 3, 6, 9
+  if (i % 15 === 0) {
+    tick.classList.add('major');
+  }
+
+  tick.style.transform =
+    `translateX(-50%) rotate(${i * 6}deg)`;
+
+  const radius = dial.clientWidth / 2 - 8;
+
+  tick.style.transformOrigin =
+    `50% ${radius}px`;
+
+  dial.appendChild(tick);
 }
-function update(){
-  const n=new Date(), s=n.getSeconds()+n.getMilliseconds()/1000,
-        m=n.getMinutes()+s/60, h=(n.getHours()%12)+m/60;
-  document.getElementById('second').style.transform=`translateX(-50%) rotate(${s*6}deg)`;
-  document.getElementById('minute').style.transform=`translateX(-50%) rotate(${m*6}deg)`;
-  document.getElementById('hour').style.transform=`translateX(-50%) rotate(${h*30}deg)`;
-  document.getElementById('date').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric'}).format(n);
+
+function updateClock() {
+
+  const now = new Date();
+
+  const seconds =
+    now.getSeconds() + now.getMilliseconds() / 1000;
+
+  const minutes =
+    now.getMinutes() + seconds / 60;
+
+  const hours =
+    (now.getHours() % 12) + minutes / 60;
+
+  document.getElementById('second').style.transform =
+    `translateX(-50%) rotate(${seconds * 6}deg)`;
+
+  document.getElementById('minute').style.transform =
+    `translateX(-50%) rotate(${minutes * 6}deg)`;
+
+  document.getElementById('hour').style.transform =
+    `translateX(-50%) rotate(${hours * 30}deg)`;
+
+  document.getElementById('date').textContent =
+    new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    }).format(now);
 }
-update(); setInterval(update,50);
+
+updateClock();
+
+setInterval(updateClock, 50);
 </script>
+
 </body>
 </html>
