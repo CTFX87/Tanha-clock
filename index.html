@@ -2,196 +2,186 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tanha-clock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-:root {
-  --bg: #191919;
-  --blue: #4169E1;
-  --white: #E8E8E8;
-}
-
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  background: var(--bg);
-  overflow: hidden;
-}
-
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: Arial, sans-serif;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
 }
 
 .clock-container {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 22px;
-  background: var(--bg);
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.dial {
-  position: relative;
-  width: min(230px, 38vh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #303030;
+.clock {
+    width: 250px;
+    height: 250px;
+    position: relative;
+    border-radius: 50%;
 }
 
-/* فقط چهار نشانگر اصلی */
-
-.marker {
-  position: absolute;
-  background: var(--white);
-  border-radius: 2px;
+.tick {
+    position: absolute;
+    width: 2px;
+    height: 12px;
+    background: #E8E8E8;
+    left: 50%;
+    top: 0;
+    transform-origin: 50% 125px;
+    opacity: 0.9;
 }
 
-.marker-12 {
-  width: 2px;
-  height: 9px;
-  top: 9px;
-  left: 50%;
-  transform: translateX(-50%);
+.tick.major {
+    height: 18px;
+    width: 2.5px;
 }
-
-.marker-3 {
-  width: 9px;
-  height: 2px;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.marker-6 {
-  width: 2px;
-  height: 9px;
-  bottom: 9px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.marker-9 {
-  width: 9px;
-  height: 2px;
-  left: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-/* عقربه‌ها */
 
 .hand {
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  transform-origin: 50% 100%;
-  border-radius: 10px;
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: 50% 100%;
+    background: #F1F1F1;
+    border-radius: 4px;
 }
 
 .hour {
-  width: 3px;
-  height: 25%;
-  background: var(--white);
+    width: 3px;
+    height: 57px;
+    margin-left: -1.5px;
 }
 
 .minute {
-  width: 2px;
-  height: 36%;
-  background: var(--white);
+    width: 2px;
+    height: 85px;
+    margin-left: -1px;
 }
 
 .second {
-  width: 1.5px;
-  height: 42%;
-  background: var(--blue);
+    width: 1px;
+    height: 95px;
+    margin-left: -0.5px;
+    background: #FFFFFF;
 }
 
-.center {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--blue);
-  border-radius: 50%;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+.center-dot {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.digital {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 58%;
+    color: #EDEDED;
+    font-size: 23px;
+    font-weight: 400;
+    letter-spacing: 1px;
 }
 
 .date {
-  color: #A5A5A5;
-  font-size: 14px;
-  letter-spacing: 0.3px;
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 73%;
+    color: #D0D0D0;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
 }
+
 </style>
 </head>
 
 <body>
 
 <div class="clock-container">
+    <div class="clock" id="clock">
 
-  <div class="dial">
+        <div id="ticks"></div>
 
-    <div class="marker marker-12"></div>
-    <div class="marker marker-3"></div>
-    <div class="marker marker-6"></div>
-    <div class="marker marker-9"></div>
+        <div class="hand hour" id="hour"></div>
+        <div class="hand minute" id="minute"></div>
+        <div class="hand second" id="second"></div>
 
-    <div class="hand hour" id="hour"></div>
-    <div class="hand minute" id="minute"></div>
-    <div class="hand second" id="second"></div>
+        <div class="center-dot"></div>
 
-    <div class="center"></div>
+        <div class="digital" id="digital">00:00</div>
+        <div class="date" id="date">Monday · GMT</div>
 
-  </div>
-
-  <div class="date" id="date"></div>
-
+    </div>
 </div>
 
 <script>
+const clock = document.getElementById("clock");
+const ticks = document.getElementById("ticks");
+
+for (let i = 0; i < 12; i++) {
+    const tick = document.createElement("div");
+    tick.className = i % 3 === 0 ? "tick major" : "tick";
+    tick.style.transform = `translateX(-50%) rotate(${i * 30}deg)`;
+    ticks.appendChild(tick);
+}
+
 function updateClock() {
-  const now = new Date();
+    const now = new Date();
 
-  const seconds =
-    now.getSeconds() + now.getMilliseconds() / 1000;
+    const seconds = now.getSeconds();
+    const minutes = now.getMinutes();
+    const hours = now.getHours();
 
-  const minutes =
-    now.getMinutes() + seconds / 60;
+    document.getElementById("hour").style.transform =
+        `rotate(${(hours % 12) * 30 + minutes * 0.5}deg)`;
 
-  const hours =
-    (now.getHours() % 12) + minutes / 60;
+    document.getElementById("minute").style.transform =
+        `rotate(${minutes * 6 + seconds * 0.1}deg)`;
 
-  document.getElementById("second").style.transform =
-    `translateX(-50%) rotate(${seconds * 6}deg)`;
+    document.getElementById("second").style.transform =
+        `rotate(${seconds * 6}deg)`;
 
-  document.getElementById("minute").style.transform =
-    `translateX(-50%) rotate(${minutes * 6}deg)`;
+    document.getElementById("digital").textContent =
+        now.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        }).replace(" AM", "").replace(" PM", "");
 
-  document.getElementById("hour").style.transform =
-    `translateX(-50%) rotate(${hours * 30}deg)`;
+    const weekday = now.toLocaleDateString("en-US", {
+        weekday: "long"
+    });
 
-  document.getElementById("date").textContent =
-    new Intl.DateTimeFormat("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric"
-    }).format(now);
+    const timezone = Intl.DateTimeFormat("en-US", {
+        timeZoneName: "short"
+    }).formatToParts(now)
+      .find(part => part.type === "timeZoneName").value;
+
+    document.getElementById("date").textContent =
+        `${weekday} · ${timezone}`;
 }
 
 updateClock();
-setInterval(updateClock, 50);
+setInterval(updateClock, 1000);
 </script>
 
 </body>
