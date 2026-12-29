@@ -3,208 +3,364 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGB 24H Market Clock</title>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#191919;
+  font-family:Arial,sans-serif;
 }
 
-html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    background: #191919;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
+.clock{
+  width:min(94vw,440px);
+  aspect-ratio:1;
+  position:relative;
 }
 
-.clock-container {
-    width: 100%;
-    height: 100%;
-    min-height: 280px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #191919;
+svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
 }
 
-.clock {
-    width: 250px;
-    height: 250px;
-    position: relative;
-    border-radius: 50%;
-    background: #191919;
+.hour-number{
+  fill:#c8c8c8;
+  font-size:10px;
+  text-anchor:middle;
+  dominant-baseline:middle;
 }
 
-/* 12 Hour Markers Only */
-
-.tick {
-    position: absolute;
-    width: 2px;
-    height: 17px;
-    background: #E8E8E8;
-    left: 50%;
-    top: 0;
-    transform-origin: 50% 125px;
-    opacity: 1;
+.tick{
+  stroke:#fff;
+  stroke-width:1.6;
+  opacity:.9;
 }
 
-/* Clock Hands */
-
-.hand {
-    position: absolute;
-    left: 50%;
-    bottom: 50%;
-    transform-origin: 50% 100%;
-    border-radius: 4px;
-    background: #F1F1F1;
+.ring{
+  fill:none;
+  stroke:#343434;
+  stroke-width:11;
 }
 
-.hour {
-    width: 4px;
-    height: 55px;
-    margin-left: -2px;
+.arc{
+  fill:none;
+  stroke:#007989;
+  stroke-width:11;
+  stroke-linecap:round;
+  opacity:.28;
+  transition:opacity .25s,stroke-width .25s;
 }
 
-.minute {
-    width: 2.5px;
-    height: 82px;
-    margin-left: -1.25px;
+.arc.active{
+  opacity:1;
+  stroke-width:13;
 }
 
-.second {
-    width: 1px;
-    height: 96px;
-    margin-left: -0.5px;
-    background: #FFFFFF;
-    border-radius: 1px;
+.session-text{
+  fill:#fff;
+  font-size:8px;
+  font-weight:600;
+  letter-spacing:.65px;
+  text-anchor:middle;
+  dominant-baseline:middle;
+  pointer-events:none;
 }
 
-/* Center Point */
-
-.center-dot {
-    position: absolute;
-    width: 7px;
-    height: 7px;
-    background: #FFFFFF;
-    border-radius: 50%;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 5;
+/* Tapered white hands */
+.hand-shape{
+  fill:#f5f5f5;
+  stroke:none;
+  stroke-linejoin:round;
 }
 
-/* Digital Time */
-
-.digital {
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    top: 58%;
-    color: #EDEDED;
-    font-size: 23px;
-    font-weight: 400;
-    letter-spacing: 1px;
+#hourHand{
+  opacity:1;
 }
 
-/* Weekday */
+#minuteHand{
+  opacity:.94;
+}
 
-.date {
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    top: 73%;
-    color: #BDBDBD;
-    font-size: 14px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
+#secondHand{
+  opacity:.84;
+}
+
+.center{
+  position:absolute;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:#007989;
+  border:2px solid #eee;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  z-index:10;
 }
 </style>
 </head>
 
 <body>
 
-<div class="clock-container">
-    <div class="clock">
+<div class="clock">
 
-        <div id="ticks"></div>
+<svg viewBox="0 0 400 400">
 
-        <div class="hand hour" id="hour"></div>
-        <div class="hand minute" id="minute"></div>
-        <div class="hand second" id="second"></div>
+  <!-- Outer dial -->
+  <circle cx="200" cy="200" r="184"
+          fill="none" stroke="#333" stroke-width="1"/>
 
-        <div class="center-dot"></div>
+  <!-- 12 white markers -->
+  <g id="ticks"></g>
 
-        <div class="digital" id="digital">00:00</div>
-        <div class="date" id="date">Monday</div>
+  <!-- 24 hour numbers -->
+  <g id="numbers"></g>
 
-    </div>
+  <!-- Five session tracks -->
+  <g id="sessionTracks"></g>
+
+  <!-- Session labels -->
+  <g id="sessionLabels"></g>
+
+  <!-- Inner circle -->
+  <circle cx="200" cy="200" r="72"
+          fill="none" stroke="#333" stroke-width="1"/>
+
+  <!-- Tapered hands -->
+  <g id="hands">
+
+    <!-- Hour hand -->
+    <polygon id="hourHand"
+      class="hand-shape"
+      points="
+        200,200
+        196.8,180
+        197.5,145
+        200,132
+        202.5,145
+        203.2,180
+      "/>
+
+    <!-- Minute hand -->
+    <polygon id="minuteHand"
+      class="hand-shape"
+      points="
+        200,200
+        198.2,177
+        198.8,112
+        200,91
+        201.2,112
+        201.8,177
+      "/>
+
+    <!-- Second hand -->
+    <polygon id="secondHand"
+      class="hand-shape"
+      points="
+        200,200
+        199.1,178
+        199.4,86
+        200,65
+        200.6,86
+        200.9,178
+      "/>
+
+  </g>
+
+</svg>
+
+<div class="center"></div>
+
 </div>
 
 <script>
+const NS = "http://www.w3.org/2000/svg";
+const cx = 200;
+const cy = 200;
 
-/* Generate exactly 12 markers */
-
+// 12 white markers
 const ticks = document.getElementById("ticks");
 
-for (let i = 0; i < 12; i++) {
-    const tick = document.createElement("div");
+for(let i=0;i<12;i++){
+  const angle=(i*30-90)*Math.PI/180;
 
-    tick.className = "tick";
+  const line=document.createElementNS(NS,"line");
 
-    tick.style.transform =
-        `translateX(-50%) rotate(${i * 30}deg)`;
+  line.setAttribute("x1",cx+169*Math.cos(angle));
+  line.setAttribute("y1",cy+169*Math.sin(angle));
+  line.setAttribute("x2",cx+181*Math.cos(angle));
+  line.setAttribute("y2",cy+181*Math.sin(angle));
+  line.setAttribute("class","tick");
 
-    ticks.appendChild(tick);
+  ticks.appendChild(line);
 }
 
-/* Update Clock */
+// 24 hour numbers
+const numbers=document.getElementById("numbers");
 
-function updateClock() {
+for(let i=0;i<24;i++){
+  const angle=(i/24)*Math.PI*2-Math.PI/2;
 
-    const now = new Date();
+  const t=document.createElementNS(NS,"text");
 
-    const seconds = now.getSeconds();
-    const minutes = now.getMinutes();
-    const hours = now.getHours();
+  t.setAttribute("x",cx+157*Math.cos(angle));
+  t.setAttribute("y",cy+157*Math.sin(angle));
+  t.setAttribute("class","hour-number");
+  t.textContent=String(i).padStart(2,"0");
 
-    const hourAngle =
-        (hours % 12) * 30 + minutes * 0.5;
+  numbers.appendChild(t);
+}
 
-    const minuteAngle =
-        minutes * 6 + seconds * 0.1;
+// Convert hour to circular point
+function point(hour,r){
+  const angle=hour/24*Math.PI*2-Math.PI/2;
 
-    const secondAngle =
-        seconds * 6;
+  return {
+    x:cx+r*Math.cos(angle),
+    y:cy+r*Math.sin(angle)
+  };
+}
 
-    document.getElementById("hour").style.transform =
-        `rotate(${hourAngle}deg)`;
+// Draw clockwise session arc
+function arcPath(start,end,r){
+  const p1=point(start,r);
+  const p2=point(end,r);
 
-    document.getElementById("minute").style.transform =
-        `rotate(${minuteAngle}deg)`;
+  return `M ${p1.x} ${p1.y}
+          A ${r} ${r} 0 0 1 ${p2.x} ${p2.y}`;
+}
 
-    document.getElementById("second").style.transform =
-        `rotate(${secondAngle}deg)`;
+// Five sessions from Market24hClock
+const sessions=[
+  {
+    name:"PACIFIC",
+    start:22,
+    end:30,
+    radius:143
+  },
+  {
+    name:"ASIAN",
+    start:0,
+    end:9,
+    radius:128
+  },
+  {
+    name:"MIDDLE EAST",
+    start:6,
+    end:12,
+    radius:113
+  },
+  {
+    name:"EUROPEAN",
+    start:8,
+    end:17,
+    radius:98
+  },
+  {
+    name:"NORTH AMERICAN",
+    start:13,
+    end:21,
+    radius:83
+  }
+];
 
-    document.getElementById("digital").textContent =
-        now.toLocaleTimeString("en-GB", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false
-        });
+const tracks=document.getElementById("sessionTracks");
+const labels=document.getElementById("sessionLabels");
 
-    document.getElementById("date").textContent =
-        now.toLocaleDateString("en-US", {
-            weekday: "long"
-        });
+sessions.forEach((s,index)=>{
+
+  // Session arc
+  const path=document.createElementNS(NS,"path");
+
+  path.setAttribute("id","arc"+index);
+  path.setAttribute("class","arc");
+  path.setAttribute("d",arcPath(s.start,s.end,s.radius));
+
+  tracks.appendChild(path);
+
+  // Invisible path for curved text
+  const labelPath=document.createElementNS(NS,"path");
+
+  labelPath.setAttribute("id","labelPath"+index);
+  labelPath.setAttribute("d",arcPath(s.start,s.end,s.radius));
+  labelPath.setAttribute("fill","none");
+  labelPath.setAttribute("stroke","none");
+
+  labels.appendChild(labelPath);
+
+  // Session name
+  const text=document.createElementNS(NS,"text");
+  text.setAttribute("class","session-text");
+
+  const textPath=document.createElementNS(NS,"textPath");
+
+  textPath.setAttribute("href","#labelPath"+index);
+  textPath.setAttribute("startOffset","50%");
+  textPath.setAttribute("text-anchor","middle");
+  textPath.textContent=s.name;
+
+  text.appendChild(textPath);
+  labels.appendChild(text);
+});
+
+// Active session detection
+function isActive(current,start,end){
+  let t=current;
+
+  while(t<start) t+=24;
+
+  return t>=start && t<end;
+}
+
+// Rotate tapered hands around clock center
+function rotateHand(id,angle){
+  document.getElementById(id).setAttribute(
+    "transform",
+    `rotate(${angle} ${cx} ${cy})`
+  );
+}
+
+// Update clock
+function updateClock(){
+
+  const now=new Date();
+
+  const h=now.getHours();
+  const m=now.getMinutes();
+  const s=now.getSeconds();
+  const ms=now.getMilliseconds();
+
+  const exactHour=h+m/60+s/3600;
+  const exactMinute=m+s/60;
+  const exactSecond=s+ms/1000;
+
+  rotateHand("hourHand",exactHour*15);
+  rotateHand("minuteHand",exactMinute*6);
+  rotateHand("secondHand",exactSecond*6);
+
+  sessions.forEach((session,index)=>{
+
+    const active=isActive(
+      exactHour,
+      session.start,
+      session.end
+    );
+
+    document.getElementById("arc"+index)
+      .classList.toggle("active",active);
+
+  });
 }
 
 updateClock();
-
-setInterval(updateClock, 1000);
-
+setInterval(updateClock,50);
 </script>
 
 </body>
